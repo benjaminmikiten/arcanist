@@ -1,0 +1,26 @@
+# start_mana = 400 is a placeholder: put your real level-14 mana pool here.
+
+[[scenario]]
+name = "Single mob"
+target_hp = 300
+targets = 1
+start_mana = 400
+max_duration = 120
+iterations = 10000
+seed = 0
+
+[[scenario]]
+name = "Full mana bar"
+target_hp = "inf"
+targets = 1
+start_mana = 400
+max_duration = 300
+iterations = 10000
+
+[[scenario]]
+name = "3-mob pack"
+target_hp = 150
+targets = 3
+start_mana = 400
+max_duration = 120
+iterations = 10000

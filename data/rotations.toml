@@ -1,0 +1,37 @@
+# priority = first castable entry wins (smart play).
+# sequence = works like /castsequence: waits on a step until it's castable.
+
+[[rotation]]
+name = "Frostbolt spam"
+priority = [{ spell = "frostbolt" }]
+
+[[rotation]]
+name = "Fireball spam"
+priority = [{ spell = "fireball" }]
+
+[[rotation]]
+name = "Frostbolt + Blast (priority)"
+priority = [
+  { spell = "fire_blast" },
+  { spell = "frostbolt" },
+]
+
+[[rotation]]
+name = "Fireball, Missiles, Blast (macro)"
+sequence = ["fireball", "arcane_missiles", "fire_blast"]
+then = "repeat"
+
+[[rotation]]
+name = "Fireball, Missiles, Blast (priority)"
+priority = [
+  { spell = "fire_blast" },
+  { spell = "arcane_missiles" },
+  { spell = "fireball" },
+]
+
+[[rotation]]
+name = "Nova + Explosion"
+priority = [
+  { spell = "frost_nova" },
+  { spell = "arcane_explosion" },
+]

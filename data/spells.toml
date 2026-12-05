@@ -1,0 +1,67 @@
+# Mage spells, WoW Forever. Values are rank 1 from warcraft.wiki.gg "Forever"
+# sections (Dec 2026). Replace with your own tooltip numbers as you learn ranks.
+# cast = 0 means instant. channel replaces cast/damage.
+
+[[spell]]
+id = "fireball"
+name = "Fireball"
+rank = 1
+school = "fire"
+mana = 30
+cast = 1.5
+damage = [15, 23]
+dot = { total = 2, duration = 4, ticks = 2 }
+source = "warcraft.wiki.gg/wiki/Fireball#Forever"
+
+[[spell]]
+id = "frostbolt"
+name = "Frostbolt"
+rank = 1
+school = "frost"
+mana = 25
+cast = 1.5
+damage = [18.8, 20.8]
+source = "warcraft.wiki.gg/wiki/Frostbolt#Forever"
+
+[[spell]]
+id = "fire_blast"
+name = "Fire Blast"
+rank = 1
+school = "fire"
+mana = 40
+cast = 0
+cooldown = 8
+damage = [27, 35]
+source = "warcraft.wiki.gg/wiki/Fire_Blast#Forever"
+
+[[spell]]
+id = "arcane_missiles"
+name = "Arcane Missiles"
+rank = 1
+school = "arcane"
+mana = 85
+channel = { duration = 3, ticks = 3, per_tick = 25 }
+source = "warcraft.wiki.gg/wiki/Arcane_Missiles#Forever"
+
+[[spell]]
+id = "frost_nova"
+name = "Frost Nova"
+rank = 1
+school = "frost"
+mana = 55
+cast = 0
+cooldown = 25
+damage = [21.5, 23.5]
+aoe = true
+source = "warcraft.wiki.gg/wiki/Frost_Nova#Forever"
+
+[[spell]]
+id = "arcane_explosion"
+name = "Arcane Explosion"
+rank = 1
+school = "arcane"
+mana = 75
+cast = 0
+damage = [32, 36]
+aoe = true
+source = "warcraft.wiki.gg/wiki/Arcane_Explosion#Forever"
