@@ -4,7 +4,7 @@ import (
 	"math"
 	"testing"
 
-	"arcanist/internal/sim"
+	"github.com/benjaminmikiten/arcanist/internal/sim"
 )
 
 func res(dmg, t, mana float64, end sim.EndReason) sim.Result {

@@ -5,7 +5,7 @@ import (
 	"math"
 	"strings"
 
-	"arcanist/internal/data"
+	"github.com/benjaminmikiten/arcanist/internal/data"
 )
 
 type EndReason int

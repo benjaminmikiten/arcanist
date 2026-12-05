@@ -11,10 +11,10 @@ import (
 	"strings"
 	"text/tabwriter"
 
-	"arcanist/internal/data"
-	"arcanist/internal/report"
-	"arcanist/internal/runner"
-	"arcanist/internal/stats"
+	"github.com/benjaminmikiten/arcanist/internal/data"
+	"github.com/benjaminmikiten/arcanist/internal/report"
+	"github.com/benjaminmikiten/arcanist/internal/runner"
+	"github.com/benjaminmikiten/arcanist/internal/stats"
 )
 
 func runCmd(args []string, stdout, stderr io.Writer) int {

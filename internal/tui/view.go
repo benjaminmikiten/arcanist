@@ -8,8 +8,8 @@ import (
 
 	"github.com/charmbracelet/lipgloss"
 
-	"arcanist/internal/report"
-	"arcanist/internal/stats"
+	"github.com/benjaminmikiten/arcanist/internal/report"
+	"github.com/benjaminmikiten/arcanist/internal/stats"
 )
 
 var (

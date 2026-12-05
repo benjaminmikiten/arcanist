@@ -11,9 +11,9 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	defaultdata "arcanist/data"
-	"arcanist/internal/data"
-	"arcanist/internal/tui"
+	defaultdata "github.com/benjaminmikiten/arcanist/data"
+	"github.com/benjaminmikiten/arcanist/internal/data"
+	"github.com/benjaminmikiten/arcanist/internal/tui"
 )
 
 func main() {

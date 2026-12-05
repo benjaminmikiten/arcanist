@@ -4,7 +4,7 @@ import (
 	"math"
 	"testing"
 
-	"arcanist/internal/data"
+	"github.com/benjaminmikiten/arcanist/internal/data"
 )
 
 const eps = 1e-9

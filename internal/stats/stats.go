@@ -6,7 +6,7 @@ import (
 	"math"
 	"sort"
 
-	"arcanist/internal/sim"
+	"github.com/benjaminmikiten/arcanist/internal/sim"
 )
 
 type Metric int

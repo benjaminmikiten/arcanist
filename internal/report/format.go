@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"math"
 
-	"arcanist/internal/stats"
+	"github.com/benjaminmikiten/arcanist/internal/stats"
 )
 
 // Num formats v with prec decimals, or "—" when it's not a finite number.

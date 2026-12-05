@@ -4,7 +4,7 @@ import (
 	"math"
 	"testing"
 
-	"arcanist/internal/data"
+	"github.com/benjaminmikiten/arcanist/internal/data"
 )
 
 // countRoller wraps ExpectedRoller, counts calls, and can force misses.

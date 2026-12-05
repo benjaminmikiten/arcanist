@@ -8,9 +8,9 @@ import (
 	"sync"
 	"time"
 
-	"arcanist/internal/data"
-	"arcanist/internal/sim"
-	"arcanist/internal/stats"
+	"github.com/benjaminmikiten/arcanist/internal/data"
+	"github.com/benjaminmikiten/arcanist/internal/sim"
+	"github.com/benjaminmikiten/arcanist/internal/stats"
 )
 
 const bins = 20

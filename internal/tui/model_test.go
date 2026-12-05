@@ -9,10 +9,10 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	defaultdata "arcanist/data"
-	"arcanist/internal/data"
-	"arcanist/internal/runner"
-	"arcanist/internal/stats"
+	defaultdata "github.com/benjaminmikiten/arcanist/data"
+	"github.com/benjaminmikiten/arcanist/internal/data"
+	"github.com/benjaminmikiten/arcanist/internal/runner"
+	"github.com/benjaminmikiten/arcanist/internal/stats"
 )
 
 func key(s string) tea.KeyMsg { return tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune(s)} }

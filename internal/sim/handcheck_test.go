@@ -4,8 +4,8 @@ import (
 	"math"
 	"testing"
 
-	defaultdata "arcanist/data"
-	"arcanist/internal/data"
+	defaultdata "github.com/benjaminmikiten/arcanist/data"
+	"github.com/benjaminmikiten/arcanist/internal/data"
 )
 
 // Frostbolt rank 1 spam on a full 400-mana bar, no misses or crits: 16 casts

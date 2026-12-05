@@ -1,4 +1,4 @@
-module arcanist
+module github.com/benjaminmikiten/arcanist
 
 go 1.25.6
 

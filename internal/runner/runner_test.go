@@ -6,9 +6,9 @@ import (
 	"testing"
 	"time"
 
-	defaultdata "arcanist/data"
-	"arcanist/internal/data"
-	"arcanist/internal/stats"
+	defaultdata "github.com/benjaminmikiten/arcanist/data"
+	"github.com/benjaminmikiten/arcanist/internal/data"
+	"github.com/benjaminmikiten/arcanist/internal/stats"
 )
 
 func load(t *testing.T) *data.Set {

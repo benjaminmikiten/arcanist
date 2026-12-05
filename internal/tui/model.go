@@ -9,9 +9,9 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"arcanist/internal/data"
-	"arcanist/internal/runner"
-	"arcanist/internal/stats"
+	"github.com/benjaminmikiten/arcanist/internal/data"
+	"github.com/benjaminmikiten/arcanist/internal/runner"
+	"github.com/benjaminmikiten/arcanist/internal/stats"
 )
 
 type mode int

@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	defaultdata "arcanist/data"
+	defaultdata "github.com/benjaminmikiten/arcanist/data"
 )
 
 func run(t *testing.T, args ...string) (int, string, string) {

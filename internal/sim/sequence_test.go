@@ -4,7 +4,7 @@ import (
 	"math"
 	"testing"
 
-	"arcanist/internal/data"
+	"github.com/benjaminmikiten/arcanist/internal/data"
 )
 
 func seq(then string, ids ...string) data.Rotation {

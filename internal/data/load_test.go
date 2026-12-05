@@ -6,7 +6,7 @@ import (
 	"testing"
 	"testing/fstest"
 
-	defaultdata "arcanist/data"
+	defaultdata "github.com/benjaminmikiten/arcanist/data"
 )
 
 const okSpells = `
