@@ -12,7 +12,7 @@ import (
 // of 19.8 average damage, last one landing at 24 s. 0.792 damage per mana
 // matches the hand estimate (~0.79) from the planning chat.
 func TestHandCheckFrostboltSpam(t *testing.T) {
-	set, err := data.LoadFS(defaultdata.FS)
+	set, err := data.LoadFS(defaultdata.MustClass("mage"))
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -1,0 +1,44 @@
+# priority = first castable entry wins (smart play).
+# sequence = works like /castsequence: waits on a step until it's castable.
+
+[[rotation]]
+name = "Shadow Bolt spam"
+priority = [{ spell = "shadow_bolt" }]
+
+[[rotation]]
+name = "DoTs, then Shadow Bolt"
+priority = [
+  { spell = "corruption", if_dot_missing = true },
+  { spell = "bane_of_agony", if_dot_missing = true },
+  { spell = "immolate", if_dot_missing = true },
+  { spell = "shadow_bolt" },
+]
+
+[[rotation]]
+name = "Corruption + Agony, then Drain Soul"
+priority = [
+  { spell = "corruption", if_dot_missing = true },
+  { spell = "bane_of_agony", if_dot_missing = true },
+  { spell = "drain_soul" },
+]
+
+[[rotation]]
+name = "Corruption + Agony, then Drain Life"
+priority = [
+  { spell = "corruption", if_dot_missing = true },
+  { spell = "bane_of_agony", if_dot_missing = true },
+  { spell = "drain_life" },
+]
+
+[[rotation]]
+name = "Agony + Corruption, then Shadow Bolt"
+priority = [
+  { spell = "bane_of_agony", if_dot_missing = true },
+  { spell = "corruption", if_dot_missing = true },
+  { spell = "shadow_bolt" },
+]
+
+[[rotation]]
+name = "Immolate, Corruption, Shadow Bolt (macro)"
+sequence = ["immolate", "corruption", "shadow_bolt"]
+then = "repeat"

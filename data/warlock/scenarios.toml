@@ -1,0 +1,25 @@
+# start_mana = 450 is a placeholder: put your real level-16 mana pool here.
+
+[[scenario]]
+name = "Single mob"
+target_hp = 300
+targets = 1
+start_mana = 450
+max_duration = 120
+iterations = 10000
+
+[[scenario]]
+name = "Tough mob"
+target_hp = 800
+targets = 1
+start_mana = 450
+max_duration = 180
+iterations = 10000
+
+[[scenario]]
+name = "Full mana bar"
+target_hp = "inf"
+targets = 1
+start_mana = 450
+max_duration = 300
+iterations = 10000

@@ -68,7 +68,7 @@ func wantErr(t *testing.T, over map[string]string, parts ...string) {
 }
 
 func TestLoadDefaults(t *testing.T) {
-	set, err := LoadFS(defaultdata.FS)
+	set, err := LoadFS(defaultdata.MustClass("mage"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -237,4 +237,33 @@ cast = 1.5
 cooldwon = 8
 damage = [20, 20]
 `}, "spells.toml", "cooldwon")
+}
+
+func TestEveryClassLoads(t *testing.T) {
+	classes := defaultdata.Classes()
+	if len(classes) < 2 {
+		t.Fatalf("classes = %v", classes)
+	}
+	for _, c := range classes {
+		if _, err := LoadFS(defaultdata.MustClass(c)); err != nil {
+			t.Errorf("%s: %v", c, err)
+		}
+	}
+}
+
+func TestLoadWarlockDefaults(t *testing.T) {
+	set, err := LoadFS(defaultdata.MustClass("warlock"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	sb := set.Spells["shadow_bolt"]
+	if sb.Damage != [2]float64{12, 16} || sb.Cast != 1.7 || sb.Mana != 25 {
+		t.Errorf("shadow bolt = %+v", sb)
+	}
+	if c := set.Spells["corruption"]; c.Dot == nil || c.Dot.Total != 40 || c.Dot.Duration != 12 {
+		t.Errorf("corruption = %+v", c)
+	}
+	if ds := set.Spells["drain_soul"]; ds.Channel == nil || ds.Channel.PerTick != 17 || ds.Channel.Duration != 15 {
+		t.Errorf("drain soul = %+v", ds)
+	}
 }

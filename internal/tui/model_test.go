@@ -27,7 +27,7 @@ func press(m Model, keys ...string) Model {
 
 func defaults(t *testing.T) *data.Set {
 	t.Helper()
-	set, err := data.LoadFS(defaultdata.FS)
+	set, err := data.LoadFS(defaultdata.MustClass("mage"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -93,9 +93,9 @@ func TestStaleResultsDropped(t *testing.T) {
 
 func TestReloadErrorKeepsData(t *testing.T) {
 	dir := t.TempDir()
-	entries, _ := fs.ReadDir(defaultdata.FS, ".")
+	entries, _ := fs.ReadDir(defaultdata.MustClass("mage"), ".")
 	for _, e := range entries {
-		b, _ := fs.ReadFile(defaultdata.FS, e.Name())
+		b, _ := fs.ReadFile(defaultdata.MustClass("mage"), e.Name())
 		os.WriteFile(filepath.Join(dir, e.Name()), b, 0o644)
 	}
 	set := defaults(t)

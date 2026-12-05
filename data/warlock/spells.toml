@@ -1,0 +1,69 @@
+# Warlock spells, WoW Forever, levels 1-16. Values are rank 1 from the
+# "Forever" sections of warcraft.wiki.gg (Dec 2026); the wiki has no rank-by-
+# level table yet, so replace these with your own tooltip numbers.
+#
+# Not modelled yet: Life Tap (health -> mana), pets (Imp Firebolt), Drain
+# Life's healing and Drain Soul's shard. See README "What's modelled".
+
+[[spell]]
+id = "shadow_bolt"
+name = "Shadow Bolt"
+rank = 1
+school = "shadow"
+mana = 25
+cast = 1.7
+damage = [12, 16]
+source = "warcraft.wiki.gg/wiki/Shadow_Bolt#Forever (Classic Era: 13-18)"
+
+[[spell]]
+id = "immolate"
+name = "Immolate"
+rank = 1
+school = "fire"
+mana = 25
+cast = 2.0
+damage = [10.8, 10.8]
+dot = { total = 15, duration = 15, ticks = 5 }
+source = "warcraft.wiki.gg/wiki/Immolate#Forever (Classic Era: 11 + 20 over 15s)"
+
+[[spell]]
+id = "corruption"
+name = "Corruption"
+rank = 1
+school = "shadow"
+mana = 35
+cast = 2.0
+dot = { total = 40, duration = 12, ticks = 4 }
+source = "warcraft.wiki.gg/wiki/Corruption#Forever (same as Classic Era)"
+
+[[spell]]
+id = "bane_of_agony"
+name = "Bane of Agony"
+rank = 1
+school = "shadow"
+mana = 25
+cast = 0
+# 72 over 24 sec is from the wiki; the tick count isn't listed, so 12 ticks
+# (every 2 sec, like Classic's Curse of Agony) is an assumption. Classic's
+# ramping tick sizes are not modelled; the total is what matters here.
+dot = { total = 72, duration = 24, ticks = 12 }
+source = "warcraft.wiki.gg/wiki/Bane_of_Agony (Forever ability; tick count assumed)"
+
+[[spell]]
+id = "drain_soul"
+name = "Drain Soul"
+rank = 1
+school = "shadow"
+mana = 55
+channel = { duration = 15, ticks = 5, per_tick = 17 }
+source = "warcraft.wiki.gg/wiki/Drain_Soul#Forever (Classic Era: 55 over 15s)"
+
+[[spell]]
+id = "drain_life"
+name = "Drain Life"
+rank = 1
+school = "shadow"
+mana = 55
+# Damage only; the 10 health/sec it heals you isn't counted.
+channel = { duration = 5, ticks = 5, per_tick = 10 }
+source = "warcraft.wiki.gg/wiki/Drain_Life#Forever (same as Classic Era)"

@@ -1,0 +1,10 @@
+# Combat rules. assumed = true means "copied from Classic Era, not confirmed
+# for Forever". Flip it to false once you've verified a value.
+
+gcd = { value = 1.5, assumed = true }
+hit_chance = { value = 0.96, assumed = true }     # same-level target
+crit_chance = { value = 0.05, assumed = true }
+crit_multiplier = { value = 1.5, assumed = true }
+dots_can_crit = { value = false, assumed = true }
+channel_ticks_can_miss = { value = false, assumed = true }
+in_combat_regen = { value = 0, assumed = true }   # mana per second while fighting

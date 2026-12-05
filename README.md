@@ -68,21 +68,31 @@ cd arcanist
 go build -o arcanist ./cmd/arcanist
 ```
 
-The binary has a starter data set built in (level-14 mage, Forever rank-1 spells), so it runs
-straight away.
+The binary has starter data sets built in, so it runs straight away:
+
+| `--class` | What's in it |
+|---|---|
+| `mage` (default) | Level 14: Fireball, Frostbolt, Fire Blast, Arcane Missiles, Frost Nova, Arcane Explosion |
+| `warlock` | Level 16: Shadow Bolt, Immolate, Corruption, Bane of Agony, Drain Soul, Drain Life |
+
+All spell values are Forever **rank 1**, from the "Forever" sections of
+[warcraft.wiki.gg](https://warcraft.wiki.gg/wiki/World_of_Warcraft:_Forever). The wiki doesn't list
+higher ranks by level yet, so swap in your own tooltip numbers.
 
 ## Quick start
 
 ```sh
-arcanist                                   # interactive view; reads ./data if present
-arcanist --data ~/wow/my-mage              # use your own data directory
+arcanist                                   # interactive view, built-in mage data
+arcanist --class warlock                   # built-in warlock data
+arcanist --data ~/wow/my-mage              # your own data directory (enables live reload)
 arcanist run --scenario "Single mob"       # print a table and exit
 arcanist run --scenario "3-mob pack" --json
 arcanist run --scenario "Single mob" --rotations "Frostbolt spam,Fireball spam" --seed 1
 ```
 
-To make your own data set, copy `data/` from this repo, edit the numbers, and point `--data` at it.
-In the interactive view, press `e` after saving a file to reload it.
+To make your own data set, copy a class folder from this repo (`data/mage/` or `data/warlock/`),
+edit the numbers, and point `--data` at it. In the interactive view, press `e` after saving a file
+to reload it.
 
 ### Keys
 
@@ -320,6 +330,16 @@ The mechanics arcanist currently implements:
 Not modelled: spell power and gear, talents, buffs, resistances, partial resists, spell pushback,
 movement, and anything to do with the mob fighting back.
 
+Warlock-specific gaps to keep in mind:
+
+- **Life Tap isn't modelled yet.** Real warlocks turn health into mana, so treat warlock DPM and
+  OOM numbers as "before Life Tap."
+- **Pets aren't modelled.** Your Imp's Firebolt or Voidwalker adds damage on top of these numbers.
+- **Drain Life's healing isn't counted,** only its damage. That understates it if you value the
+  health.
+- **Bane of Agony's tick count is assumed** (12 ticks over 24 sec, like Classic's Curse of Agony).
+  The total, 72, is from the wiki.
+
 ## Development
 
 ```sh
@@ -339,14 +359,15 @@ Layout:
 | `internal/report` | Number formatting shared by the CLI and TUI |
 | `internal/tui` | The Bubble Tea interface |
 | `cmd/arcanist` | Entry point: the interactive view and the `run` subcommand |
-| `data/` | Starter data, also embedded in the binary |
+| `data/<class>/` | Starter data sets (`mage`, `warlock`), also embedded in the binary |
 
 Design notes are in `docs/superpowers/specs/` and the implementation plan is in
 `docs/superpowers/plans/`.
 
 Contributions are welcome, especially confirmed Forever combat numbers. Please include a source
-(a tooltip screenshot, a combat log, or a reputable database) with any change to `data/`.
+(a tooltip screenshot, a combat log, or a reputable database) with any change to `data/`. New
+classes go in a new `data/<class>/` folder and are picked up by `--class` automatically.
 
 ## License
 
-No license has been chosen yet. Until one is added, all rights are reserved by the author.
+[MIT](LICENSE)

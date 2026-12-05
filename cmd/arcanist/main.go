@@ -2,12 +2,11 @@
 package main
 
 import (
-	"errors"
 	"flag"
 	"fmt"
 	"io"
-	"io/fs"
 	"os"
+	"strings"
 
 	tea "github.com/charmbracelet/bubbletea"
 
@@ -23,12 +22,19 @@ func main() {
 	os.Exit(tuiCmd(os.Args[1:], os.Stderr))
 }
 
-// loadSet loads dir, or the embedded defaults when dir doesn't exist. It
-// returns the directory actually used ("" for embedded).
-func loadSet(dir string) (*data.Set, string, error) {
-	if _, err := os.Stat(dir); errors.Is(err, fs.ErrNotExist) {
-		set, err := data.LoadFS(defaultdata.FS)
+// loadSet loads dir when given, otherwise the embedded data set for class.
+// It returns the directory actually used ("" for embedded).
+func loadSet(dir, class string) (*data.Set, string, error) {
+	if dir == "" {
+		fsys, err := defaultdata.Class(class)
+		if err != nil {
+			return nil, "", err
+		}
+		set, err := data.LoadFS(fsys)
 		return set, "", err
+	}
+	if _, err := os.Stat(dir); err != nil {
+		return nil, dir, fmt.Errorf("data directory: %w", err)
 	}
 	set, err := data.Load(dir)
 	if err != nil {
@@ -37,14 +43,21 @@ func loadSet(dir string) (*data.Set, string, error) {
 	return set, dir, nil
 }
 
+// dataFlags registers the shared --data and --class flags.
+func dataFlags(fl *flag.FlagSet) (dir, class *string) {
+	dir = fl.String("data", "", "data directory with spells/rules/rotations/scenarios.toml (overrides --class)")
+	class = fl.String("class", "mage", fmt.Sprintf("built-in data set: %s", strings.Join(defaultdata.Classes(), ", ")))
+	return dir, class
+}
+
 func tuiCmd(args []string, stderr io.Writer) int {
 	fl := flag.NewFlagSet("arcanist", flag.ContinueOnError)
 	fl.SetOutput(stderr)
-	dir := fl.String("data", "./data", "data directory (embedded defaults if missing)")
+	dir, class := dataFlags(fl)
 	if err := fl.Parse(args); err != nil {
 		return 2
 	}
-	set, used, err := loadSet(*dir)
+	set, used, err := loadSet(*dir, *class)
 	if err != nil {
 		fmt.Fprintln(stderr, err)
 		return 1

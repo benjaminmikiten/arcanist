@@ -20,7 +20,7 @@ import (
 func runCmd(args []string, stdout, stderr io.Writer) int {
 	fl := flag.NewFlagSet("run", flag.ContinueOnError)
 	fl.SetOutput(stderr)
-	dir := fl.String("data", "./data", "data directory (embedded defaults if missing)")
+	dir, class := dataFlags(fl)
 	scName := fl.String("scenario", "", "scenario name (required)")
 	rotList := fl.String("rotations", "", "comma-separated rotation names (default: all)")
 	asJSON := fl.Bool("json", false, "print JSON")
@@ -28,7 +28,7 @@ func runCmd(args []string, stdout, stderr io.Writer) int {
 	if err := fl.Parse(args); err != nil {
 		return 2
 	}
-	set, _, err := loadSet(*dir)
+	set, _, err := loadSet(*dir, *class)
 	if err != nil {
 		fmt.Fprintln(stderr, err)
 		return 1

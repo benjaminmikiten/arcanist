@@ -13,7 +13,7 @@ import (
 
 func load(t *testing.T) *data.Set {
 	t.Helper()
-	set, err := data.LoadFS(defaultdata.FS)
+	set, err := data.LoadFS(defaultdata.MustClass("mage"))
 	if err != nil {
 		t.Fatal(err)
 	}
