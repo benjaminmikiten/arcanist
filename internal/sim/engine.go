@@ -3,6 +3,7 @@ package sim
 import (
 	"container/heap"
 	"math"
+	"strings"
 
 	"arcanist/internal/data"
 )
@@ -123,14 +124,29 @@ func Run(set *data.Set, rot data.Rotation, sc data.Scenario, r Roller, opt Optio
 }
 
 func (f *fight) run(rot data.Rotation) {
+	step := 0 // castsequence cursor; each fight starts at step 1
 	for {
 		if f.now >= f.sc.MaxDuration-tEps {
 			f.end(Timeout, f.sc.MaxDuration)
 			return
 		}
-		id, wait, manaBlocked := f.choose(rot)
+		current := rot
+		if len(rot.Sequence) > 0 {
+			// A sequence is stuck on its next step: it's the only candidate.
+			current = data.Rotation{Priority: []data.Entry{{Spell: rot.Sequence[step]}}}
+		}
+		id, wait, manaBlocked := f.choose(current)
 		switch {
 		case id != "":
+			if len(rot.Sequence) > 0 {
+				step++
+				if step == len(rot.Sequence) {
+					step = 0
+					if name, ok := strings.CutPrefix(rot.Then, "priority:"); ok {
+						rot, _ = f.set.Rotation(name)
+					}
+				}
+			}
 			busy := f.cast(f.set.Spells[id])
 			if f.advance(f.now + busy) {
 				return
