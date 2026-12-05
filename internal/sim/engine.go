@@ -179,7 +179,9 @@ func (f *fight) choose(rot data.Rotation) (string, float64, bool) {
 			manaBlocked = true
 			at = math.Max(at, f.manaAt(sp.Mana))
 		}
-		at = math.Max(at, f.conditionAt(e))
+		cond, condMana := f.conditionAt(e)
+		manaBlocked = manaBlocked || condMana
+		at = math.Max(at, cond)
 		if at <= f.now+tEps {
 			return sp.ID, 0, false
 		}
@@ -188,7 +190,8 @@ func (f *fight) choose(rot data.Rotation) (string, float64, bool) {
 	return "", wait, manaBlocked
 }
 
-// manaAt returns when mana will reach need through regen (+Inf if never).
+// manaAt returns when mana will reach need through regen; +Inf if never,
+// including when that's at or past the fight's time cap.
 func (f *fight) manaAt(need float64) float64 {
 	regen := f.rules.InCombatRegen.Value
 	if need <= f.mana+tEps {
@@ -197,12 +200,18 @@ func (f *fight) manaAt(need float64) float64 {
 	if regen <= 0 || need > f.sc.StartMana+tEps {
 		return math.Inf(1)
 	}
-	return f.now + (need-f.mana)/regen
+	at := f.now + (need-f.mana)/regen
+	if at >= f.sc.MaxDuration-tEps {
+		return math.Inf(1)
+	}
+	return at
 }
 
 // conditionAt returns the earliest time e's conditions can hold: now if they
-// hold, a future time if one is known, +Inf if none is.
-func (f *fight) conditionAt(e data.Entry) float64 {
+// hold, a future time if one is known, +Inf if none is. The bool reports
+// that an if_mana_above condition is what's holding it back.
+func (f *fight) conditionAt(e data.Entry) (float64, bool) {
+	manaBlocked := false
 	at := f.now
 	primary := f.primary()
 	if e.IfTargetHPBelow != nil {
@@ -216,9 +225,10 @@ func (f *fight) conditionAt(e data.Entry) float64 {
 		}
 	}
 	if e.IfManaAbove != nil && !(f.mana > *e.IfManaAbove) {
+		manaBlocked = true
 		at = math.Max(at, f.manaAt(*e.IfManaAbove+tEps))
 	}
-	return at
+	return at, manaBlocked
 }
 
 func (f *fight) primary() int {

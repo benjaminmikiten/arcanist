@@ -177,3 +177,22 @@ func TestManaAboveCondition(t *testing.T) {
 		t.Errorf("end = %v", r.End)
 	}
 }
+
+func TestRegenTooSlowIsOOM(t *testing.T) {
+	set := testSet()
+	set.Rules.InCombatRegen.Value = 0.5
+	r := Run(set, prio("bolt"), scen(1000, 1, 25, 10), ExpectedRoller{}, Options{})
+	if r.End != OOM {
+		t.Fatalf("end = %v, want oom (regen can't cover the next cast before the cap)", r.End)
+	}
+	near(t, "time", r.Time, 1.5)
+}
+
+func TestManaAboveWithoutRegenIsOOM(t *testing.T) {
+	rot := data.Rotation{Name: "t", Then: "repeat", Priority: []data.Entry{{Spell: "ae", IfManaAbove: f(100)}}}
+	r := Run(testSet(), rot, scen(math.Inf(1), 1, 150, 120), ExpectedRoller{}, Options{})
+	if r.End != OOM {
+		t.Fatalf("end = %v, want oom", r.End)
+	}
+	near(t, "time", r.Time, 1.5)
+}

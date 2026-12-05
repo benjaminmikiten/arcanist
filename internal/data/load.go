@@ -112,14 +112,28 @@ func decode(fsys fs.FS, name string, v any) error {
 	if err != nil {
 		return fmt.Errorf("%s: %w", name, err)
 	}
-	if _, err := toml.Decode(string(b), v); err != nil {
+	md, err := toml.Decode(string(b), v)
+	if err != nil {
 		var pe toml.ParseError
 		if errors.As(err, &pe) {
 			return fmt.Errorf("%s: %s", name, pe.ErrorWithPosition())
 		}
 		return fmt.Errorf("%s: %w", name, err)
 	}
+	if und := md.Undecoded(); len(und) > 0 {
+		return fmt.Errorf("%s: unknown key %q (typo?)", name, und[0].String())
+	}
 	return nil
+}
+
+// finite reports whether every value is a real number (not NaN or ±Inf).
+func finite(vs ...float64) bool {
+	for _, v := range vs {
+		if math.IsNaN(v) || math.IsInf(v, 0) {
+			return false
+		}
+	}
+	return true
 }
 
 // LoadFS reads and validates the four data files from fsys.
@@ -162,6 +176,16 @@ func buildSpells(set *Set, f spellFile) error {
 			return fmt.Errorf("spell %q: duplicate id", s.ID)
 		}
 		bad := func(msg string) error { return fmt.Errorf("spell %q: %s", s.ID, msg) }
+		nums := []float64{s.Mana, s.Cast, s.Cooldown, s.Coefficient, s.Damage[0], s.Damage[1]}
+		if s.Dot != nil {
+			nums = append(nums, s.Dot.Total, s.Dot.Duration)
+		}
+		if s.Channel != nil {
+			nums = append(nums, s.Channel.Duration, s.Channel.PerTick)
+		}
+		if !finite(nums...) {
+			return bad("every number must be finite (no nan or inf)")
+		}
 		if s.Mana < 0 || s.Cast < 0 || s.Cooldown < 0 {
 			return bad("mana, cast and cooldown must not be negative")
 		}
@@ -201,7 +225,7 @@ func buildRules(set *Set, f rulesFile) error {
 		if r.Value == nil {
 			return RuleF{}, fmt.Errorf("%s is missing", name)
 		}
-		if !ok(*r.Value) {
+		if !finite(*r.Value) || !ok(*r.Value) {
 			return RuleF{}, fmt.Errorf("%s = %v: want %s", name, *r.Value, want)
 		}
 		return RuleF{Value: *r.Value, Assumed: r.Assumed}, nil
@@ -221,7 +245,7 @@ func buildRules(set *Set, f rulesFile) error {
 		return err
 	}
 	if f.InCombatRegen.Value != nil {
-		if *f.InCombatRegen.Value < 0 {
+		if !finite(*f.InCombatRegen.Value) || *f.InCombatRegen.Value < 0 {
 			return fmt.Errorf("in_combat_regen must not be negative")
 		}
 		rs.InCombatRegen = RuleF{Value: *f.InCombatRegen.Value, Assumed: f.InCombatRegen.Assumed}
@@ -250,6 +274,11 @@ func buildRotations(set *Set, f rotationFile) error {
 			rot.Then = "repeat"
 		}
 		for _, e := range r.Priority {
+			for _, c := range []*float64{e.IfTargetHPBelow, e.IfManaAbove} {
+				if c != nil && !finite(*c) {
+					return bad(fmt.Sprintf("condition on %q must be a finite number", e.Spell))
+				}
+			}
 			rot.Priority = append(rot.Priority, Entry{
 				Spell: e.Spell, IfTargetHPBelow: e.IfTargetHPBelow,
 				IfDotMissing: e.IfDotMissing, IfManaAbove: e.IfManaAbove,
@@ -318,7 +347,7 @@ func buildScenarios(set *Set, f scenarioFile) error {
 			return bad("target_hp must be > 0 or \"inf\"")
 		case sc.Targets < 1:
 			return bad("targets must be at least 1")
-		case sc.StartMana < 0:
+		case !finite(sc.StartMana) || sc.StartMana < 0:
 			return bad("start_mana must not be negative")
 		case !(sc.MaxDuration > 0) || math.IsInf(sc.MaxDuration, 0):
 			return bad("max_duration must be a positive number")

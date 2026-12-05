@@ -211,3 +211,30 @@ func TestAssumedNames(t *testing.T) {
 		t.Errorf("assumed = %v", got)
 	}
 }
+
+func TestNaNRejected(t *testing.T) {
+	wantErr(t, map[string]string{"spells.toml": `
+[[spell]]
+id = "bolt"
+mana = 25
+cast = nan
+damage = [20, 20]
+`}, "bolt")
+	wantErr(t, map[string]string{"rules.toml": `
+gcd = { value = 1.5 }
+hit_chance = { value = 1 }
+crit_chance = { value = 0 }
+crit_multiplier = { value = nan }
+`}, "crit_multiplier")
+}
+
+func TestUnknownKeyRejected(t *testing.T) {
+	wantErr(t, map[string]string{"spells.toml": `
+[[spell]]
+id = "bolt"
+mana = 25
+cast = 1.5
+cooldwon = 8
+damage = [20, 20]
+`}, "spells.toml", "cooldwon")
+}
