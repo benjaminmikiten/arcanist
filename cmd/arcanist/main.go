@@ -3,12 +3,17 @@ package main
 
 import (
 	"errors"
+	"flag"
 	"fmt"
+	"io"
 	"io/fs"
 	"os"
 
+	tea "github.com/charmbracelet/bubbletea"
+
 	defaultdata "arcanist/data"
 	"arcanist/internal/data"
+	"arcanist/internal/tui"
 )
 
 func main() {
@@ -32,7 +37,21 @@ func loadSet(dir string) (*data.Set, string, error) {
 	return set, dir, nil
 }
 
-func tuiCmd(args []string, stderr *os.File) int {
-	fmt.Fprintln(stderr, "TUI not built yet; try: arcanist run --scenario \"Single mob\"")
-	return 1
+func tuiCmd(args []string, stderr io.Writer) int {
+	fl := flag.NewFlagSet("arcanist", flag.ContinueOnError)
+	fl.SetOutput(stderr)
+	dir := fl.String("data", "./data", "data directory (embedded defaults if missing)")
+	if err := fl.Parse(args); err != nil {
+		return 2
+	}
+	set, used, err := loadSet(*dir)
+	if err != nil {
+		fmt.Fprintln(stderr, err)
+		return 1
+	}
+	if _, err := tea.NewProgram(tui.New(set, used), tea.WithAltScreen()).Run(); err != nil {
+		fmt.Fprintln(stderr, err)
+		return 1
+	}
+	return 0
 }
