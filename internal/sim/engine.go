@@ -54,6 +54,23 @@ type hit struct {
 	target int
 	spell  string
 	amount float64
+	dot    *dotApply // set on a direct hit that applies a DoT when it lands
+	dotGen int       // set on a DoT tick; stale if the DoT was refreshed
+}
+
+type dotApply struct {
+	perTick, interval float64
+	ticks             int
+}
+
+type dotKey struct {
+	target int
+	spell  string
+}
+
+type dotState struct {
+	gen   int
+	until float64 // time of the last tick
 }
 
 type hitQueue []hit
@@ -84,6 +101,7 @@ type fight struct {
 	mana    float64
 	hp      []float64
 	cdUntil map[string]float64
+	dots    map[dotKey]dotState
 	queue   hitQueue
 	seq     int
 	res     Result
@@ -95,7 +113,7 @@ func Run(set *data.Set, rot data.Rotation, sc data.Scenario, r Roller, opt Optio
 	f := &fight{
 		set: set, rules: set.Rules, sc: sc, roll: r, opt: opt,
 		mana: sc.StartMana, hp: make([]float64, sc.Targets), cdUntil: map[string]float64{},
-		res: Result{PerSpell: map[string]SpellStat{}},
+		dots: map[dotKey]dotState{}, res: Result{PerSpell: map[string]SpellStat{}},
 	}
 	for i := range f.hp {
 		f.hp[i] = sc.TargetHP
@@ -110,7 +128,7 @@ func (f *fight) run(rot data.Rotation) {
 			f.end(Timeout, f.sc.MaxDuration)
 			return
 		}
-		id, wait := f.choose(rot)
+		id, wait, manaBlocked := f.choose(rot)
 		switch {
 		case id != "":
 			busy := f.cast(f.set.Spells[id])
@@ -121,29 +139,86 @@ func (f *fight) run(rot data.Rotation) {
 			if f.advance(wait) {
 				return
 			}
-		default:
+		case manaBlocked:
 			f.drainOOM()
+			return
+		default:
+			// Nothing can ever be cast and mana isn't the reason (a condition
+			// that can't come true): stand there until the cap.
+			f.advance(math.Inf(1))
 			return
 		}
 	}
 }
 
 // choose returns the spell to cast now, or the time to wait until something
-// may become castable (+Inf if never).
-func (f *fight) choose(rot data.Rotation) (string, float64) {
+// may become castable (+Inf if never), and whether mana is what blocks it.
+func (f *fight) choose(rot data.Rotation) (string, float64, bool) {
 	wait := math.Inf(1)
+	manaBlocked := false
 	for _, e := range rot.Priority {
 		sp := f.set.Spells[e.Spell]
+		at := f.cdUntil[sp.ID]
 		if sp.Mana > f.mana+tEps {
-			continue
+			manaBlocked = true
+			at = math.Max(at, f.manaAt(sp.Mana))
 		}
-		ready := f.cdUntil[sp.ID]
-		if ready <= f.now+tEps {
-			return sp.ID, 0
+		at = math.Max(at, f.conditionAt(e))
+		if at <= f.now+tEps {
+			return sp.ID, 0, false
 		}
-		wait = math.Min(wait, ready)
+		wait = math.Min(wait, at)
 	}
-	return "", wait
+	return "", wait, manaBlocked
+}
+
+// manaAt returns when mana will reach need through regen (+Inf if never).
+func (f *fight) manaAt(need float64) float64 {
+	regen := f.rules.InCombatRegen.Value
+	if need <= f.mana+tEps {
+		return f.now
+	}
+	if regen <= 0 || need > f.sc.StartMana+tEps {
+		return math.Inf(1)
+	}
+	return f.now + (need-f.mana)/regen
+}
+
+// conditionAt returns the earliest time e's conditions can hold: now if they
+// hold, a future time if one is known, +Inf if none is.
+func (f *fight) conditionAt(e data.Entry) float64 {
+	at := f.now
+	primary := f.primary()
+	if e.IfTargetHPBelow != nil {
+		if primary < 0 || !(f.hp[primary] < *e.IfTargetHPBelow*f.sc.TargetHP) {
+			at = math.Max(at, f.nextHit())
+		}
+	}
+	if e.IfDotMissing && primary >= 0 {
+		if d, ok := f.dots[dotKey{primary, e.Spell}]; ok && d.until > f.now+tEps {
+			at = math.Max(at, d.until)
+		}
+	}
+	if e.IfManaAbove != nil && !(f.mana > *e.IfManaAbove) {
+		at = math.Max(at, f.manaAt(*e.IfManaAbove+tEps))
+	}
+	return at
+}
+
+func (f *fight) primary() int {
+	for i, h := range f.hp {
+		if h > tEps {
+			return i
+		}
+	}
+	return -1
+}
+
+func (f *fight) nextHit() float64 {
+	if f.queue.Len() == 0 {
+		return math.Inf(1)
+	}
+	return f.queue[0].t
 }
 
 // cast starts sp now and returns how long the caster is busy.
@@ -161,12 +236,34 @@ func (f *fight) cast(sp data.Spell) float64 {
 		f.res.Log = append(f.res.Log, CastEvent{T: f.now, Spell: sp.ID})
 	}
 	gcd := f.rules.GCD.Value
+	hitP, critP, critM := f.rules.HitChance.Value, f.rules.CritChance.Value, f.rules.CritMultiplier.Value
+	if ch := sp.Channel; ch != nil {
+		interval := ch.Duration / float64(ch.Ticks)
+		for _, tgt := range f.targetsFor(sp) {
+			hitMult := f.roll.Hit(hitP)
+			for i := 1; i <= ch.Ticks; i++ {
+				if i > 1 && f.rules.ChannelTicksCanMiss.Value {
+					hitMult = f.roll.Hit(hitP)
+				}
+				f.schedule(hit{t: f.now + float64(i)*interval, target: tgt, spell: sp.ID,
+					amount: ch.PerTick * hitMult * f.roll.Crit(critP, critM)})
+			}
+		}
+		return math.Max(ch.Duration, gcd)
+	}
 	land := f.now + sp.Cast
-	hitMult := f.roll.Hit(f.rules.HitChance.Value)
 	for _, tgt := range f.targetsFor(sp) {
-		amt := f.roll.Uniform(sp.Damage[0], sp.Damage[1]) * hitMult *
-			f.roll.Crit(f.rules.CritChance.Value, f.rules.CritMultiplier.Value)
-		f.schedule(land, tgt, sp.ID, amt)
+		hitMult := f.roll.Hit(hitP)
+		h := hit{t: land, target: tgt, spell: sp.ID,
+			amount: f.roll.Uniform(sp.Damage[0], sp.Damage[1]) * hitMult * f.roll.Crit(critP, critM)}
+		if sp.Dot != nil && hitMult > 0 {
+			h.dot = &dotApply{
+				perTick:  sp.Dot.Total / float64(sp.Dot.Ticks) * hitMult,
+				interval: sp.Dot.Duration / float64(sp.Dot.Ticks),
+				ticks:    sp.Dot.Ticks,
+			}
+		}
+		f.schedule(h)
 	}
 	return math.Max(sp.Cast, gcd)
 }
@@ -184,9 +281,10 @@ func (f *fight) targetsFor(sp data.Spell) []int {
 	return out
 }
 
-func (f *fight) schedule(t float64, target int, spell string, amount float64) {
+func (f *fight) schedule(h hit) {
 	f.seq++
-	heap.Push(&f.queue, hit{t: t, seq: f.seq, target: target, spell: spell, amount: amount})
+	h.seq = f.seq
+	heap.Push(&f.queue, h)
 }
 
 // advance processes hits up to time `to` (capped at max duration) and moves
@@ -201,6 +299,7 @@ func (f *fight) advance(to float64) bool {
 			return true
 		}
 	}
+	f.mana = math.Min(f.sc.StartMana, f.mana+f.rules.InCombatRegen.Value*(limit-f.now))
 	f.now = limit
 	if to > f.sc.MaxDuration+tEps {
 		f.end(Timeout, f.sc.MaxDuration)
@@ -210,6 +309,21 @@ func (f *fight) advance(to float64) bool {
 }
 
 func (f *fight) apply(h hit) {
+	key := dotKey{h.target, h.spell}
+	if h.dotGen > 0 && f.dots[key].gen != h.dotGen {
+		return // tick of a DoT that was refreshed
+	}
+	if h.dot != nil && f.hp[h.target] > tEps {
+		gen := f.dots[key].gen + 1
+		f.dots[key] = dotState{gen: gen, until: h.t + float64(h.dot.ticks)*h.dot.interval}
+		for i := 1; i <= h.dot.ticks; i++ {
+			amt := h.dot.perTick
+			if f.rules.DotsCanCrit.Value {
+				amt *= f.roll.Crit(f.rules.CritChance.Value, f.rules.CritMultiplier.Value)
+			}
+			f.schedule(hit{t: h.t + float64(i)*h.dot.interval, target: h.target, spell: h.spell, amount: amt, dotGen: gen})
+		}
+	}
 	amt := math.Min(h.amount, f.hp[h.target])
 	if amt <= 0 {
 		return
@@ -231,10 +345,11 @@ func (f *fight) allDead() bool {
 	return true
 }
 
-// drainOOM lets already-scheduled damage land, then ends the fight OOM.
+// drainOOM lets already-scheduled damage land (including DoTs applied by
+// hits landing now), then ends the fight OOM.
 func (f *fight) drainOOM() {
 	start := f.now
-	if f.queue.Len() > 0 {
+	for f.queue.Len() > 0 {
 		last := f.queue[0].t
 		for _, h := range f.queue {
 			last = math.Max(last, h.t)
